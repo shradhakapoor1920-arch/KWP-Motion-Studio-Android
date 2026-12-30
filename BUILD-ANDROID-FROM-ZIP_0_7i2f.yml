@@ -1,0 +1,37 @@
+name: Build KWP Motion Studio Android from ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract Android source
+        run: |
+          test -f KWP-Motion-Studio-Android-Source-v1.0.zip
+          mkdir -p build-src
+          unzip -q KWP-Motion-Studio-Android-Source-v1.0.zip -d build-src
+          test -f build-src/settings.gradle
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Compile and lint
+        run: gradle --no-daemon -p build-src :app:assembleDebug :app:lintDebug
+      - name: Verify and prepare artifact
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build-src/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p artifacts
+          cp build-src/app/build/outputs/apk/debug/app-debug.apk artifacts/KWP-Motion-Studio-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KWP-Motion-Studio-Android
+          path: artifacts/KWP-Motion-Studio-Android.apk
+          if-no-files-found: error
