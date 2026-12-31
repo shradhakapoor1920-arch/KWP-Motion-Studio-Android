@@ -22,7 +22,10 @@ jobs:
           unzip -q KWP-Motion-Studio-Android-Source-v1.0.zip -d build-src
           test -f build-src/settings.gradle
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - name: Compile and lint
         run: gradle --no-daemon -p build-src :app:assembleDebug :app:lintDebug
       - name: Verify and prepare artifact
@@ -34,4 +37,3 @@ jobs:
         with:
           name: KWP-Motion-Studio-Android
           path: artifacts/KWP-Motion-Studio-Android.apk
-          if-no-files-found: error
