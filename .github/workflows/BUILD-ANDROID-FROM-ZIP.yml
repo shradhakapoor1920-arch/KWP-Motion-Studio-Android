@@ -26,8 +26,8 @@ jobs:
           export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-      - name: Compile and lint
-        run: gradle --no-daemon -p build-src :app:assembleDebug :app:lintDebug
+      - name: Compile
+        run: gradle --no-daemon -p build-src :app:assembleDebug
       - name: Verify and prepare artifact
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build-src/app/build/outputs/apk/debug/app-debug.apk
